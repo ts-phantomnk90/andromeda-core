@@ -34,17 +34,6 @@ impl Whitelist {
     }
 }
 
-impl MessageHooks for Whitelist {
-    fn on_execute(&self, deps: &DepsMut, info: MessageInfo, _env: Env) -> StdResult<HookResponse> {
-        require(
-            self.is_whitelisted(deps.storage, &info.sender.to_string())?,
-            StdError::generic_err("Address is not whitelisted"),
-        )?;
-
-        Ok(HookResponse::default())
-    }
-}
-
 impl Module for Whitelist {
     fn validate(&self, all_modules: Vec<ModuleDefinition>) -> StdResult<bool> {
         require(
@@ -58,6 +47,17 @@ impl Module for Whitelist {
         ModuleDefinition::WhiteList {
             moderators: self.moderators.to_vec(),
         }
+    }
+}
+
+impl MessageHooks for Whitelist {
+    fn on_execute(&self, deps: &DepsMut, info: MessageInfo, _env: Env) -> StdResult<HookResponse> {
+        require(
+            self.is_whitelisted(deps.storage, &info.sender.to_string())?,
+            StdError::generic_err("Address is not whitelisted"),
+        )?;
+
+        Ok(HookResponse::default())
     }
 }
 

@@ -12,6 +12,7 @@ pub const MODULES: Item<Modules> = Item::new("modules");
 pub type Fee = u128;
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, JsonSchema, Eq)]
+#[serde(rename_all = "snake_case")]
 pub enum ModuleDefinition {
     WhiteList { moderators: Vec<String> },
     Taxable { tax: Fee, receivers: Vec<String> },
@@ -103,6 +104,31 @@ impl Modules {
                 env.clone(),
                 recipient.clone(),
                 token_id.clone(),
+            )?;
+        }
+
+        Ok(())
+    }
+    pub fn on_transfer_agreement(
+        &self,
+        deps: &DepsMut,
+        info: MessageInfo,
+        env: Env,
+        token_id: String,
+        purchaser: String,
+        amount: u128,
+        denom: String,
+    ) -> StdResult<()> {
+        let modules = self.to_modules();
+        for module in modules {
+            module.on_transfer_agreement(
+                &deps,
+                info.clone(),
+                env.clone(),
+                token_id.clone(),
+                purchaser.clone(),
+                amount.clone(),
+                denom.clone(),
             )?;
         }
 

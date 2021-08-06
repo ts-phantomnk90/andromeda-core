@@ -96,8 +96,9 @@ pub trait MessageHooks {
         _info: MessageInfo,
         _env: Env,
         _token_id: String,
-        _amount: Coin,
-        _buyer: String,
+        _purchaser: String,
+        _amount: u128,
+        _denom: String,
     ) -> StdResult<HookResponse> {
         Ok(HookResponse::default())
     }
