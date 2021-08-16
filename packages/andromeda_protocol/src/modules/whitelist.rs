@@ -44,10 +44,19 @@ impl Module for Whitelist {
             StdError::generic_err("Whitelist module must be unique"),
         )?;
 
+        let contains_blacklist = all_modules.iter().any(|m| match m {
+            &ModuleDefinition::Blacklist { .. } => true,
+            _ => false,
+        });
+        require(
+            !contains_blacklist,
+            StdError::generic_err("Cannot have both a blacklist and a whitelist"),
+        )?;
+
         Ok(true)
     }
     fn as_definition(&self) -> ModuleDefinition {
-        ModuleDefinition::WhiteList {
+        ModuleDefinition::Whitelist {
             moderators: self.moderators.to_vec(),
         }
     }
@@ -88,11 +97,27 @@ mod tests {
 
         assert_eq!(wl.validate(modules.to_vec()), Ok(true));
 
-        modules.push(ModuleDefinition::WhiteList { moderators: vec![] });
+        modules.push(ModuleDefinition::Whitelist { moderators: vec![] });
 
         assert_eq!(
             wl.validate(modules.to_vec()),
             Err(StdError::generic_err("Whitelist module must be unique"))
+        );
+
+        let modules = vec![
+            wl.as_definition().clone(),
+            ModuleDefinition::Taxable {
+                tax: 2,
+                receivers: vec![],
+            },
+            ModuleDefinition::Blacklist { moderators: vec![] },
+        ];
+
+        assert_eq!(
+            wl.validate(modules.to_vec()),
+            Err(StdError::generic_err(
+                "Cannot have both a blacklist and a whitelist"
+            ))
         );
     }
 
