@@ -1,21 +1,22 @@
 pub mod address_list;
 pub mod common;
 pub mod hooks;
-pub mod metadata;
+pub mod receipt;
 pub mod royalties;
 pub mod taxable;
 
-use crate::modules::taxable::Taxable;
-use crate::modules::{address_list::AddressListModule, hooks::MessageHooks};
+use crate::modules::{
+    address_list::AddressListModule,
+    hooks::{HookResponse, MessageHooks},
+    receipt::ReceiptModule,
+    royalties::Royalty,
+    taxable::Taxable,
+};
 use cosmwasm_std::{BankMsg, Coin, DepsMut, Env, MessageInfo, StdResult, Storage, Uint128};
 use cw721::Expiration;
 use cw_storage_plus::Item;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-
-use self::hooks::HookResponse;
-use self::metadata::MetadataStorage;
-use self::royalties::Royalty;
 
 pub const MODULES: Item<Modules> = Item::new("modules");
 
@@ -56,9 +57,10 @@ pub enum ModuleDefinition {
         receivers: Vec<String>,
         description: Option<String>,
     },
-    MetadataStorage {
-        size_limit: Option<u128>,
-        description: Option<String>,
+    Receipt {
+        address: Option<String>,
+        code_id: Option<u64>,
+        moderators: Option<Vec<String>>,
     },
 }
 
@@ -71,6 +73,15 @@ pub trait Module: MessageHooks {
 }
 
 impl ModuleDefinition {
+    pub fn name(&self) -> String {
+        String::from(match self {
+            ModuleDefinition::Receipt { .. } => "receipt",
+            ModuleDefinition::Royalties { .. } => "royalty",
+            ModuleDefinition::Whitelist { .. } => "whitelist",
+            ModuleDefinition::Blacklist { .. } => "blacklist",
+            ModuleDefinition::Taxable { .. } => "tax",
+        })
+    }
     pub fn as_module(&self) -> Box<dyn Module> {
         match self {
             ModuleDefinition::Whitelist {
@@ -111,12 +122,14 @@ impl ModuleDefinition {
                 receivers: receivers.to_vec(),
                 description: description.clone(),
             }),
-            ModuleDefinition::MetadataStorage {
-                size_limit,
-                description,
-            } => Box::from(MetadataStorage {
-                size_limit: size_limit.clone(),
-                description: description.clone(),
+            ModuleDefinition::Receipt {
+                moderators,
+                address,
+                code_id,
+            } => Box::from(ReceiptModule {
+                moderators: moderators.clone(),
+                address: address.clone(),
+                code_id: code_id.clone(),
             }),
         }
     }
@@ -242,10 +255,11 @@ impl Modules {
         owner: String,
         purchaser: String,
         amount: Coin,
-    ) -> StdResult<()> {
+    ) -> StdResult<HookResponse> {
         let modules = self.to_modules();
+        let mut resp = HookResponse::default();
         for module in modules {
-            module.on_agreed_transfer(
+            let mod_resp = module.on_agreed_transfer(
                 &deps,
                 info.clone(),
                 env.clone(),
@@ -254,9 +268,11 @@ impl Modules {
                 purchaser.clone(),
                 amount.clone(),
             )?;
+
+            resp = resp.add_resp(mod_resp);
         }
 
-        Ok(())
+        Ok(resp)
     }
     pub fn on_send(
         &self,
