@@ -21,4 +21,6 @@ pub enum QueryMsg {
     /// All code IDs for Andromeda contracts
     #[returns(u64)]
     CodeId { key: String },
+    #[returns(Option<String>)]
+    ADOType { code_id: u64 },
 }
