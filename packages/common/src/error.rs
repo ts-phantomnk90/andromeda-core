@@ -542,6 +542,9 @@ pub enum ContractError {
     #[error("App contract not specified")]
     AppContractNotSpecified {},
 
+    #[error("VFS contract not specified")]
+    VFSContractNotSpecified {},
+
     #[error("JsonError")]
     JsonError {},
 
