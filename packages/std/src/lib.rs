@@ -1,6 +1,7 @@
 pub mod ado_base;
 pub mod ado_contract;
 pub mod amp;
+pub mod common;
 pub mod error;
 pub mod os;
 
