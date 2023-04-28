@@ -1,10 +1,13 @@
+use andromeda_std::testing::mock_querier::{mock_dependencies_custom, MOCK_KERNEL_CONTRACT};
+
 use crate::contract::{execute, instantiate, query};
 
 use crate::state::CODE_ID;
-use ado_base::ADOContract;
-use andromeda_os::adodb::{ExecuteMsg, InstantiateMsg, QueryMsg};
-use andromeda_testing::testing::mock_querier::mock_dependencies_custom;
-use common::{ado_base::AndromedaQuery, error::ContractError};
+use andromeda_std::ado_base::AndromedaQuery;
+use andromeda_std::ado_contract::ADOContract;
+use andromeda_std::error::ContractError;
+use andromeda_std::os::adodb::{ExecuteMsg, InstantiateMsg, QueryMsg};
+
 use cosmwasm_std::{
     attr, from_binary,
     testing::{mock_dependencies, mock_env, mock_info},
@@ -16,7 +19,8 @@ fn proper_initialization() {
     let mut deps = mock_dependencies();
     let info = mock_info("creator", &[]);
     let msg = InstantiateMsg {
-        kernel_address: None,
+        kernel_address: MOCK_KERNEL_CONTRACT.to_string(),
+        owner: None,
     };
     let env = mock_env();
 
@@ -36,7 +40,8 @@ fn test_update_code_id() {
         mock_env(),
         mock_info(&owner, &[]),
         InstantiateMsg {
-            kernel_address: None,
+            kernel_address: MOCK_KERNEL_CONTRACT.to_string(),
+            owner: None,
         },
     )
     .unwrap();
@@ -69,7 +74,8 @@ fn test_update_code_id_operator() {
         mock_env(),
         mock_info(&owner, &[]),
         InstantiateMsg {
-            kernel_address: None,
+            kernel_address: MOCK_KERNEL_CONTRACT.to_string(),
+            owner: None,
         },
     )
     .unwrap();
@@ -107,7 +113,8 @@ fn test_update_code_id_unauthorized() {
         mock_env(),
         mock_info(&owner, &[]),
         InstantiateMsg {
-            kernel_address: None,
+            kernel_address: MOCK_KERNEL_CONTRACT.to_string(),
+            owner: None,
         },
     )
     .unwrap();
