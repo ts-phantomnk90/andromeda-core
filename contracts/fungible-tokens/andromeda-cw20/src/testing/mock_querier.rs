@@ -5,20 +5,14 @@ use andromeda_std::ado_base::InstantiateMsg;
 use andromeda_std::ado_contract::ADOContract;
 use andromeda_std::common::Funds;
 use andromeda_std::testing::mock_querier::WasmMockQuerier as AndrMockQuerier;
-use andromeda_std::{
-    testing::mock_querier::MOCK_KERNEL_CONTRACT,
-};
-use cosmwasm_std::testing::{
-    mock_env, mock_info, MockApi, MockQuerier, MockStorage,
-};
+use andromeda_std::testing::mock_querier::MOCK_KERNEL_CONTRACT;
+use cosmwasm_std::testing::{mock_env, mock_info, MockApi, MockQuerier, MockStorage};
 use cosmwasm_std::{
     from_binary, from_slice, to_binary, BankMsg, Binary, Coin, ContractResult, CosmosMsg,
     OwnedDeps, Querier, QuerierResult, QueryRequest, Response, SubMsg, SystemError, SystemResult,
     Uint128, WasmQuery,
 };
 
-
-use std::collections::HashMap;
 pub const MOCK_CW20_CONTRACT: &str = "mock_cw20_contract";
 pub const MOCK_RATES_CONTRACT: &str = "mock_rates_contract";
 pub const MOCK_TAX_RECIPIENT: &str = "tax_recipient";
@@ -74,35 +68,6 @@ impl Querier for WasmMockQuerier {
         };
         self.handle_query(&request)
     }
-}
-
-#[derive(Clone, Default)]
-pub struct TokenQuerier {
-    // this lets us iterate over all pairs that match the first string
-    balances: HashMap<String, HashMap<String, Uint128>>,
-}
-
-impl TokenQuerier {
-    pub fn new(balances: &[(&String, &[(&String, &Uint128)])]) -> Self {
-        TokenQuerier {
-            balances: balances_to_map(balances),
-        }
-    }
-}
-
-pub(crate) fn balances_to_map(
-    balances: &[(&String, &[(&String, &Uint128)])],
-) -> HashMap<String, HashMap<String, Uint128>> {
-    let mut balances_map: HashMap<String, HashMap<String, Uint128>> = HashMap::new();
-    for (contract_addr, balances) in balances.iter() {
-        let mut contract_balances_map: HashMap<String, Uint128> = HashMap::new();
-        for (addr, balance) in balances.iter() {
-            contract_balances_map.insert(addr.to_string(), **balance);
-        }
-
-        balances_map.insert(contract_addr.to_string(), contract_balances_map);
-    }
-    balances_map
 }
 
 impl WasmMockQuerier {
