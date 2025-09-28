@@ -36,4 +36,4 @@ osmosis-std = "0.27.0"
 cw-multi-test = { workspace = true, optional = true }
 cw-orch = { workspace = true }
 andromeda-testing = { workspace = true, optional = true }
-cw-orch-daemon = "0.24.2"
+cw-orch-daemon = "0.29.2"
